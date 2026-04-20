@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced HR Management System</title>
+
+<style>
+body { font-family: Arial; margin:0; background:#f4f6f9; }
+header { background:#1e272e; color:white; padding:15px; text-align:center; }
+.container { padding:20px; }
+.card { background:white; padding:15px; margin:15px 0; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
+input, select, button { padding:8px; margin:5px; }
+button { cursor:pointer; }
+table { width:100%; border-collapse: collapse; margin-top:10px; }
+th, td { border:1px solid #ddd; padding:10px; text-align:center; }
+th { background:#2f3640; color:white; }
+.stats { display:flex; gap:20px; }
+.stat { flex:1; padding:15px; color:white; border-radius:10px; text-align:center; }
+.s1 { background:#27ae60; }
+.s2 { background:#e67e22; }
+.s3 { background:#2980b9; }
+</style>
+</head>
+
+<body>
+<header>
+<h1>HR Management Dashboard</h1>
+</header>
+
+<div class="container">
+
+<!-- Dashboard -->
+<div class="stats">
+  <div class="stat s1">
+    <h2 id="totalEmp">0</h2>
+    <p>Total Employees</p>
+  </div>
+  <div class="stat s2">
+    <h2 id="totalSalary">0</h2>
+    <p>Total Salary</p>
+  </div>
+  <div class="stat s3">
+    <h2 id="avgSalary">0</h2>
+    <p>Average Salary</p>
+  </div>
+</div>
+
+<!-- Add Employee -->
+<div class="card">
+<h3>Add Employee</h3>
+<input type="text" id="name" placeholder="Name">
+<input type="text" id="role" placeholder="Role">
+<input type="number" id="salary" placeholder="Salary">
+<select id="status">
+  <option value="Active">Active</option>
+  <option value="Inactive">Inactive</option>
+</select>
+<button onclick="addEmployee()">Add</button>
+</div>
+
+<!-- Search -->
+<div class="card">
+<h3>Search Employee</h3>
+<input type="text" id="search" placeholder="Search by name" onkeyup="searchEmployee()">
+</div>
+
+<!-- Employee Table -->
+<div class="card">
+<h3>Employee List</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Role</th>
+<th>Salary</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="empTable"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+let employees = JSON.parse(localStorage.getItem('employees')) || [];
+let editIndex = -1;
+
+function saveData() {
+  localStorage.setItem('employees', JSON.stringify(employees));
+}
+
+function addEmployee() {
+  let name = document.getElementById('name').value;
+  let role = document.getElementById('role').value;
+  let salary = parseInt(document.getElementById('salary').value);
+  let status = document.getElementById('status').value;
+
+  if(name === '' || role === '' || isNaN(salary)) {
+    alert('Enter valid data');
+    return;
+  }
+
+  if(editIndex === -1) {
+    employees.push({ name, role, salary, status });
+  } else {
+    employees[editIndex] = { name, role, salary, status };
+    editIndex = -1;
+  }
+
+  saveData();
+  displayEmployees();
+  clearForm();
+}
+
+function displayEmployees(list = employees) {
+  let table = document.getElementById('empTable');
+  table.innerHTML = '';
+
+  list.forEach((e, i) => {
+    table.innerHTML += `<tr>
+      <td>${e.name}</td>
+      <td>${e.role}</td>
+      <td>${e.salary}</td>
+      <td>${e.status}</td>
+      <td>
+        <button onclick="editEmployee(${i})">Edit</button>
+        <button onclick="deleteEmployee(${i})">Delete</button>
+      </td>
+    </tr>`;
+  });
+
+  updateDashboard();
+}
+
+function deleteEmployee(index) {
+  employees.splice(index, 1);
+  saveData();
+  displayEmployees();
+}
+
+function editEmployee(index) {
+  let e = employees[index];
+  document.getElementById('name').value = e.name;
+  document.getElementById('role').value = e.role;
+  document.getElementById('salary').value = e.salary;
+  document.getElementById('status').value = e.status;
+  editIndex = index;
+}
+
+function searchEmployee() {
+  let value = document.getElementById('search').value.toLowerCase();
+  let filtered = employees.filter(e => e.name.toLowerCase().includes(value));
+  displayEmployees(filtered);
+}
+
+function updateDashboard() {
+  document.getElementById('totalEmp').innerText = employees.length;
+
+  if(employees.length === 0) {
+    document.getElementById('totalSalary').innerText = 0;
+    document.getElementById('avgSalary').innerText = 0;
+    return;
+  }
+
+  let total = employees.reduce((sum, e) => sum + e.salary, 0);
+  document.getElementById('totalSalary').innerText = total;
+  document.getElementById('avgSalary').innerText = (total / employees.length).toFixed(2);
+}
+
+function clearForm() {
+  document.getElementById('name').value = '';
+  document.getElementById('role').value = '';
+  document.getElementById('salary').value = '';
+}
+
+// Initial Load
+displayEmployees();
+</script>
+
+</body>
+</html>
